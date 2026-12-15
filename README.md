@@ -99,7 +99,7 @@ PlantVillage photographed each leaf several times. Across the leaf-annotated cla
 - **Loss and optimizer:** class-weighted cross-entropy (cedar rust has fewer images), AdamW (weight decay 1e-4), cosine LR schedule, batch size 32.
   - Model A: lr 1e-3, 30 epochs.
   - Model B: lr 1e-4, 12 epochs.
-- **Model selection:** we keep the epoch with the best **validation macro-F1**. The test set is used once, in `evaluate.py`.
+- **Model selection:** we keep the epoch with the best **validation macro-F1**, with ties broken by lower validation loss. The test set is used once, in `evaluate.py`.
 - **Metrics:** accuracy, macro-F1, per-class precision/recall/F1, and confusion matrix.
 - **Lab-to-field gap:** `src/field_shift.py` re-tests the same test leaves under synthetic field conditions: cluttered background, uneven lighting/shadow, blur, low-quality camera (noise + JPEG), smaller leaf in a cluttered scene, and all combined. See `results/field_shift_examples.png`.
 

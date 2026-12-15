@@ -3,7 +3,7 @@
     python src/train.py --model cnn
     python src/train.py --model resnet18
 
-Saves to results/<model>/: best.pt (best validation macro-F1), history.json,
+Saves to results/<model>/: best.pt (best validation macro-F1, ties -> lower val loss), history.json,
 curves.png.  The test set is NOT touched here; use evaluate.py afterwards.
 """
 import argparse
@@ -73,7 +73,7 @@ def main(args):
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=cfg["epochs"])
 
     history = {k: [] for k in ["train_loss", "train_acc", "train_f1", "val_loss", "val_acc", "val_f1"]}
-    best_f1, best_epoch, start = -1.0, 0, time.time()
+    best_f1, best_loss, best_epoch, start = -1.0, float("inf"), 0, time.time()
     for epoch in range(1, cfg["epochs"] + 1):
         tr = run_epoch(model, train_loader, criterion, device, optimizer)
         va = run_epoch(model, val_loader, criterion, device)
@@ -81,8 +81,9 @@ def main(args):
         for k, v in zip(history, tr + va):
             history[k].append(v)
         flag = ""
-        if va[2] > best_f1:   # model selection on validation macro-F1 only
-            best_f1, best_epoch = va[2], epoch
+        # model selection on validation only: highest macro-F1, ties broken by lower val loss
+        if va[2] > best_f1 or (va[2] == best_f1 and va[0] < best_loss):
+            best_f1, best_loss, best_epoch = va[2], va[0], epoch
             torch.save(model.state_dict(), os.path.join(out_dir, "best.pt"))
             flag = "  *saved"
         print(f"epoch {epoch:2d}/{cfg['epochs']}  train loss {tr[0]:.4f} acc {tr[1]:.4f} | "

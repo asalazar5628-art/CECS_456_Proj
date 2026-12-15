@@ -90,11 +90,16 @@ def last_conv_layer(model, name):
 def gradcam(model, layer, x, cls):
     """Grad-CAM (Selvaraju et al., 2017) for one image tensor x [1,3,H,W]."""
     acts, grads = {}, {}
-    h1 = layer.register_forward_hook(lambda m, i, o: acts.setdefault("a", o))
-    h2 = layer.register_full_backward_hook(lambda m, gi, go: grads.setdefault("g", go[0]))
+
+    def fwd_hook(module, inputs, output):
+        acts["a"] = output
+        output.register_hook(lambda g: grads.__setitem__("g", g))   # gradient w.r.t. feature map
+
+    h = layer.register_forward_hook(fwd_hook)
     model.zero_grad()
+    x = x.clone().requires_grad_(True)
     model(x)[0, cls].backward()
-    h1.remove(); h2.remove()
+    h.remove()
     w = grads["g"].mean((2, 3), keepdim=True)
     cam = F.relu((w * acts["a"]).sum(1, keepdim=True))
     cam = F.interpolate(cam, size=x.shape[-2:], mode="bilinear", align_corners=False)[0, 0]
