@@ -1,0 +1,436 @@
+{
+  "model": "cnn",
+  "n_test": 214,
+  "shifts": {
+    "clean": {
+      "accuracy": 0.9906542056074766,
+      "macro_f1": 0.9880820399113083,
+      "confusion_matrix": [
+        [
+          87,
+          0,
+          2
+        ],
+        [
+          0,
+          85,
+          0
+        ],
+        [
+          0,
+          0,
+          40
+        ]
+      ],
+      "per_class": {
+        "Scab": {
+          "precision": 1.0,
+          "recall": 0.9775280898876404,
+          "f1-score": 0.9886363636363636,
+          "support": 89.0
+        },
+        "Black rot": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 85.0
+        },
+        "Cedar rust": {
+          "precision": 0.9523809523809523,
+          "recall": 1.0,
+          "f1-score": 0.975609756097561,
+          "support": 40.0
+        },
+        "accuracy": 0.9906542056074766,
+        "macro avg": {
+          "precision": 0.9841269841269842,
+          "recall": 0.9925093632958801,
+          "f1-score": 0.9880820399113083,
+          "support": 214.0
+        },
+        "weighted avg": {
+          "precision": 0.9910992434356921,
+          "recall": 0.9906542056074766,
+          "f1-score": 0.9907150776053216,
+          "support": 214.0
+        }
+      }
+    },
+    "background": {
+      "accuracy": 0.3878504672897196,
+      "macro_f1": 0.3435540236488104,
+      "confusion_matrix": [
+        [
+          43,
+          0,
+          46
+        ],
+        [
+          0,
+          0,
+          85
+        ],
+        [
+          0,
+          0,
+          40
+        ]
+      ],
+      "per_class": {
+        "Scab": {
+          "precision": 1.0,
+          "recall": 0.48314606741573035,
+          "f1-score": 0.6515151515151515,
+          "support": 89.0
+        },
+        "Black rot": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 85.0
+        },
+        "Cedar rust": {
+          "precision": 0.23391812865497075,
+          "recall": 1.0,
+          "f1-score": 0.3791469194312796,
+          "support": 40.0
+        },
+        "accuracy": 0.3878504672897196,
+        "macro avg": {
+          "precision": 0.41130604288499023,
+          "recall": 0.49438202247191015,
+          "f1-score": 0.3435540236488104,
+          "support": 214.0
+        },
+        "weighted avg": {
+          "precision": 0.4596108651691534,
+          "recall": 0.3878504672897196,
+          "f1-score": 0.34182581898177417,
+          "support": 214.0
+        }
+      }
+    },
+    "lighting": {
+      "accuracy": 0.9579439252336449,
+      "macro_f1": 0.9546157393004906,
+      "confusion_matrix": [
+        [
+          88,
+          0,
+          1
+        ],
+        [
+          4,
+          78,
+          3
+        ],
+        [
+          1,
+          0,
+          39
+        ]
+      ],
+      "per_class": {
+        "Scab": {
+          "precision": 0.946236559139785,
+          "recall": 0.9887640449438202,
+          "f1-score": 0.967032967032967,
+          "support": 89.0
+        },
+        "Black rot": {
+          "precision": 1.0,
+          "recall": 0.9176470588235294,
+          "f1-score": 0.9570552147239264,
+          "support": 85.0
+        },
+        "Cedar rust": {
+          "precision": 0.9069767441860465,
+          "recall": 0.975,
+          "f1-score": 0.9397590361445783,
+          "support": 40.0
+        },
+        "accuracy": 0.9579439252336449,
+        "macro avg": {
+          "precision": 0.9510711011086105,
+          "recall": 0.9604703679224499,
+          "f1-score": 0.9546157393004906,
+          "support": 214.0
+        },
+        "weighted avg": {
+          "precision": 0.9602529136957136,
+          "recall": 0.9579439252336449,
+          "f1-score": 0.9579719101086493,
+          "support": 214.0
+        }
+      }
+    },
+    "blur": {
+      "accuracy": 0.8411214953271028,
+      "macro_f1": 0.8240304733274311,
+      "confusion_matrix": [
+        [
+          84,
+          0,
+          5
+        ],
+        [
+          5,
+          56,
+          24
+        ],
+        [
+          0,
+          0,
+          40
+        ]
+      ],
+      "per_class": {
+        "Scab": {
+          "precision": 0.9438202247191011,
+          "recall": 0.9438202247191011,
+          "f1-score": 0.9438202247191011,
+          "support": 89.0
+        },
+        "Black rot": {
+          "precision": 1.0,
+          "recall": 0.6588235294117647,
+          "f1-score": 0.7943262411347518,
+          "support": 85.0
+        },
+        "Cedar rust": {
+          "precision": 0.5797101449275363,
+          "recall": 1.0,
+          "f1-score": 0.7339449541284404,
+          "support": 40.0
+        },
+        "accuracy": 0.8411214953271028,
+        "macro avg": {
+          "precision": 0.8411767898822125,
+          "recall": 0.867547918043622,
+          "f1-score": 0.8240304733274311,
+          "support": 214.0
+        },
+        "weighted avg": {
+          "precision": 0.8980766626032778,
+          "recall": 0.8411214953271028,
+          "f1-score": 0.8452127507551005,
+          "support": 214.0
+        }
+      }
+    },
+    "camera": {
+      "accuracy": 0.985981308411215,
+      "macro_f1": 0.9822375215146298,
+      "confusion_matrix": [
+        [
+          86,
+          0,
+          3
+        ],
+        [
+          0,
+          85,
+          0
+        ],
+        [
+          0,
+          0,
+          40
+        ]
+      ],
+      "per_class": {
+        "Scab": {
+          "precision": 1.0,
+          "recall": 0.9662921348314607,
+          "f1-score": 0.9828571428571429,
+          "support": 89.0
+        },
+        "Black rot": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 85.0
+        },
+        "Cedar rust": {
+          "precision": 0.9302325581395349,
+          "recall": 1.0,
+          "f1-score": 0.963855421686747,
+          "support": 40.0
+        },
+        "accuracy": 0.985981308411215,
+        "macro avg": {
+          "precision": 0.9767441860465116,
+          "recall": 0.9887640449438203,
+          "f1-score": 0.9822375215146298,
+          "support": 214.0
+        },
+        "weighted avg": {
+          "precision": 0.9869593566615954,
+          "recall": 0.985981308411215,
+          "f1-score": 0.9861144980455868,
+          "support": 214.0
+        }
+      }
+    },
+    "scale": {
+      "accuracy": 0.18691588785046728,
+      "macro_f1": 0.10498687664041995,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          89
+        ],
+        [
+          0,
+          0,
+          85
+        ],
+        [
+          0,
+          0,
+          40
+        ]
+      ],
+      "per_class": {
+        "Scab": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 89.0
+        },
+        "Black rot": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 85.0
+        },
+        "Cedar rust": {
+          "precision": 0.18691588785046728,
+          "recall": 1.0,
+          "f1-score": 0.31496062992125984,
+          "support": 40.0
+        },
+        "accuracy": 0.18691588785046728,
+        "macro avg": {
+          "precision": 0.06230529595015576,
+          "recall": 0.3333333333333333,
+          "f1-score": 0.10498687664041995,
+          "support": 214.0
+        },
+        "weighted avg": {
+          "precision": 0.03493754913092847,
+          "recall": 0.18691588785046728,
+          "f1-score": 0.058871145779674734,
+          "support": 214.0
+        }
+      }
+    },
+    "combined": {
+      "accuracy": 0.4485981308411215,
+      "macro_f1": 0.37507084721938827,
+      "confusion_matrix": [
+        [
+          64,
+          0,
+          25
+        ],
+        [
+          8,
+          0,
+          77
+        ],
+        [
+          8,
+          0,
+          32
+        ]
+      ],
+      "per_class": {
+        "Scab": {
+          "precision": 0.8,
+          "recall": 0.7191011235955056,
+          "f1-score": 0.757396449704142,
+          "support": 89.0
+        },
+        "Black rot": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 85.0
+        },
+        "Cedar rust": {
+          "precision": 0.23880597014925373,
+          "recall": 0.8,
+          "f1-score": 0.367816091954023,
+          "support": 40.0
+        },
+        "accuracy": 0.4485981308411215,
+        "macro avg": {
+          "precision": 0.34626865671641793,
+          "recall": 0.5063670411985018,
+          "f1-score": 0.37507084721938827,
+          "support": 214.0
+        },
+        "weighted avg": {
+          "precision": 0.3773469103082717,
+          "recall": 0.4485981308411215,
+          "f1-score": 0.38374265281228764,
+          "support": 214.0
+        }
+      }
+    }
+  },
+  "accuracy": 0.9906542056074766,
+  "macro_f1": 0.9880820399113083,
+  "confusion_matrix": [
+    [
+      87,
+      0,
+      2
+    ],
+    [
+      0,
+      85,
+      0
+    ],
+    [
+      0,
+      0,
+      40
+    ]
+  ],
+  "per_class": {
+    "Scab": {
+      "precision": 1.0,
+      "recall": 0.9775280898876404,
+      "f1-score": 0.9886363636363636,
+      "support": 89.0
+    },
+    "Black rot": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 85.0
+    },
+    "Cedar rust": {
+      "precision": 0.9523809523809523,
+      "recall": 1.0,
+      "f1-score": 0.975609756097561,
+      "support": 40.0
+    },
+    "accuracy": 0.9906542056074766,
+    "macro avg": {
+      "precision": 0.9841269841269842,
+      "recall": 0.9925093632958801,
+      "f1-score": 0.9880820399113083,
+      "support": 214.0
+    },
+    "weighted avg": {
+      "precision": 0.9910992434356921,
+      "recall": 0.9906542056074766,
+      "f1-score": 0.9907150776053216,
+      "support": 214.0
+    }
+  }
+}

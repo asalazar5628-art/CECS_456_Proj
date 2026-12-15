@@ -1,0 +1,22 @@
+{
+  "per_class_mean": {
+    "Scab": {
+      "bg_brightness": 0.562,
+      "bg_fraction": 0.292
+    },
+    "Black rot": {
+      "bg_brightness": 0.605,
+      "bg_fraction": 0.489
+    },
+    "Cedar rust": {
+      "bg_brightness": 0.513,
+      "bg_fraction": 0.56
+    }
+  },
+  "test_accuracy": {
+    "bg colour": 0.7243,
+    "bg fraction": 0.5935,
+    "bg colour + fraction": 0.7757
+  },
+  "majority_class_baseline": 0.4159
+}

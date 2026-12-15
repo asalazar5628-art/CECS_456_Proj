@@ -71,7 +71,11 @@ python src/evaluate.py --model resnet18
 ```
 
 ```bash
-python src/compare.py                 # 4. side-by-side tables -> results/comparison.md
+python src/background_bias.py         # 4. dataset bias check -> results/background_bias.json
+```
+
+```bash
+python src/compare.py                 # 5. side-by-side tables -> results/comparison.md
 ```
 
 All seeds are fixed (`--seed 0`). `splits/split.csv` is committed, so the exact split we report is reused, and `make_split.py` regenerates it identically. CPU results are bit-for-bit reproducible. GPU results may differ in the last digits.
@@ -105,7 +109,30 @@ PlantVillage photographed each leaf several times. Across the leaf-annotated cla
 
 ## 6. Results
 
-See `results/comparison.md` (generated) and the report in `report/`. Figures are in `results/cnn/` and `results/resnet18/`.
+Results are on the 214-image test set, using the checkpoint with the best validation macro-F1:
+
+| Model | Params | Test accuracy | Test macro-F1 | Background-shift macro-F1 | Combined-shift macro-F1 |
+|---|---|---|---|---|---|
+| A: SimpleCNN (scratch) | 1.2 M | 0.991 | 0.988 | 0.344 | 0.375 |
+| B: ResNet-18 (fine-tuned) | 11.2 M | 0.986 | 0.989 | 0.982 | 0.590 |
+
+On controlled images the two models tie. Under field-like conditions the scratch CNN collapses, because it partly learned each class's photo setup. Background colour and framing alone predict the class with 77.6% accuracy (`src/background_bias.py`). Full tables are in `results/comparison.md`, figures in `results/cnn/` and `results/resnet18/`, and the write-up in `report/report.pdf`.
+
+**Evaluate without retraining.** The trained checkpoints (`results/*/best.pt`) are included:
+
+```bash
+python src/evaluate.py --model cnn
+```
+
+```bash
+python src/evaluate.py --model resnet18
+```
+
+**Rebuild the report** (needs pandoc, plus Node and Playwright for the PDF):
+
+```bash
+report/build.sh
+```
 
 ## 7. Repository layout
 
@@ -121,8 +148,9 @@ src/train.py             training loop (run_epoch / history, as in the class lab
 src/evaluate.py          test metrics, confusion matrix, error grid, Grad-CAM, field-shift tests
 src/field_shift.py       synthetic field-condition perturbations
 src/compare.py           side-by-side tables and plot
-results/                 checkpoints, metrics, and figures
-report/                  project report
+src/background_bias.py   how well the background alone predicts the class (dataset bias check)
+results/                 checkpoints (best.pt), metrics.json, figures, comparison.md
+report/                  report.md (source), report.pdf, report.docx, build.sh
 ```
 
 ## 8. Team and individual contributions

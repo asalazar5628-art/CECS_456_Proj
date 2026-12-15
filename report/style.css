@@ -1,0 +1,24 @@
+@page { size: letter; margin: 1in; }
+body { font-family: "Times New Roman", "Liberation Serif", serif; font-size: 12pt; line-height: 1.2; margin: 0; max-width: none; padding: 0; }
+header { text-align: center; margin-bottom: 6pt; }
+h1.title { font-size: 15pt; margin: 0 0 2pt 0; }
+p.subtitle, p.author { margin: 0; font-size: 11pt; }
+h1 { font-size: 13pt; margin: 9pt 0 3pt 0; }
+p { margin: 0 0 5pt 0; text-align: justify; }
+ul, ol { margin: 0 0 5pt 0; padding-left: 20pt; }
+li { margin: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 10.5pt; margin: 3pt 0 7pt 0; }
+th, td { border-bottom: 1px solid #999; padding: 1.5pt 4pt; text-align: left; }
+th { border-top: 1.5px solid #000; border-bottom: 1px solid #000; }
+figure { margin: 4pt 0 6pt 0; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; }
+figcaption { font-size: 10pt; font-style: italic; text-align: center; }
+.row { display: flex; gap: 2%; align-items: flex-end; break-inside: avoid; }
+.row figure { margin: 0; }
+code { font-size: 10.5pt; }
+.row figure:nth-child(1) { width: 43%; }
+.row figure:nth-child(2) { width: 55%; }
+.row figure img { width: 100% !important; }
+h1 { break-after: avoid; }
+.cols ul { columns: 2; column-gap: 18pt; }
+.cols li { break-inside: avoid; }
