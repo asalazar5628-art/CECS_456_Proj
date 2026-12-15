@@ -1,0 +1,76 @@
+{
+  "seed": 0,
+  "fractions": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "phash_dist": 4,
+  "gap": 8,
+  "exact_duplicate_pairs": 0,
+  "near_duplicate_pairs": 3,
+  "images": {
+    "excluded": {
+      "Apple___Apple_scab": 0,
+      "Apple___Black_rot": 32,
+      "Apple___Cedar_apple_rust": 0,
+      "total": 32
+    },
+    "test": {
+      "Apple___Apple_scab": 89,
+      "Apple___Black_rot": 85,
+      "Apple___Cedar_apple_rust": 40,
+      "total": 214
+    },
+    "train": {
+      "Apple___Apple_scab": 442,
+      "Apple___Black_rot": 427,
+      "Apple___Cedar_apple_rust": 195,
+      "total": 1064
+    },
+    "val": {
+      "Apple___Apple_scab": 99,
+      "Apple___Black_rot": 77,
+      "Apple___Cedar_apple_rust": 40,
+      "total": 216
+    },
+    "total": {
+      "Apple___Apple_scab": 630,
+      "Apple___Black_rot": 621,
+      "Apple___Cedar_apple_rust": 275,
+      "total": 1526
+    }
+  },
+  "groups": {
+    "excluded": {
+      "Apple___Apple_scab": 0,
+      "Apple___Black_rot": 32,
+      "Apple___Cedar_apple_rust": 0
+    },
+    "test": {
+      "Apple___Apple_scab": 15,
+      "Apple___Black_rot": 84,
+      "Apple___Cedar_apple_rust": 10
+    },
+    "train": {
+      "Apple___Apple_scab": 76,
+      "Apple___Black_rot": 427,
+      "Apple___Cedar_apple_rust": 49
+    },
+    "val": {
+      "Apple___Apple_scab": 17,
+      "Apple___Black_rot": 75,
+      "Apple___Cedar_apple_rust": 10
+    }
+  },
+  "train_mean": [
+    0.4403,
+    0.4753,
+    0.4233
+  ],
+  "train_std": [
+    0.1791,
+    0.1456,
+    0.2041
+  ]
+}

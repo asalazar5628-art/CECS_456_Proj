@@ -1,0 +1,11 @@
+# Tested with Python 3.13 (CPU). Any recent versions should work.
+torch>=2.2
+torchvision>=0.17
+numpy
+pandas
+scikit-learn
+scipy
+matplotlib
+pillow
+imagehash
+tabulate
