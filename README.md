@@ -128,7 +128,7 @@ python src/evaluate.py --model cnn
 python src/evaluate.py --model resnet18
 ```
 
-**Rebuild the report** (needs pandoc, plus Node and Playwright for the PDF):
+**Rebuild the report** (needs pandoc and LibreOffice; edit `report/report.md`, or edit `report/report.docx` directly in Word):
 
 ```bash
 report/build.sh
@@ -150,7 +150,7 @@ src/field_shift.py       synthetic field-condition perturbations
 src/compare.py           side-by-side tables and plot
 src/background_bias.py   how well the background alone predicts the class (dataset bias check)
 results/                 checkpoints (best.pt), metrics.json, figures, comparison.md
-report/                  report.md (source), report.pdf, report.docx, build.sh
+report/                  report.md (source), report.docx + report.pdf (Arial 12 pt, double spaced), build.sh
 ```
 
 ## 8. Team and individual contributions

@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# Build report.pdf (12 pt, 1-inch margins) and an editable report.docx from report.md.
-# Needs pandoc; the PDF step needs Node + Playwright (Chromium).
+# Build report.docx (Arial 12 pt, double spaced, 1-inch margins, footnotes) and report.pdf from report.md.
+# Needs pandoc and LibreOffice (soffice); python-docx only if reference.docx must be regenerated.
 set -euo pipefail
 cd "$(dirname "$0")"
 python3 make_figures.py
-pandoc report.md -s --css style.css --embed-resources --resource-path=. --metadata pagetitle=report -o report.html
-node html_to_pdf.js "$PWD/report.html" "$PWD/report.pdf"
-pandoc report.md --reference-doc=reference.docx --resource-path=. -o report.docx
-rm -f report.html
+[ -f reference.docx ] || python3 make_reference_docx.py
+pandoc report.md --columns=60 --reference-doc=reference.docx --resource-path=. -o report.docx
+soffice --headless --convert-to pdf report.docx >/dev/null
