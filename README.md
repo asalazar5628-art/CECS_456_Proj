@@ -1,10 +1,10 @@
 # CECS 456 Project 3: PlantVillage Apple Leaf Disease Classification
 
-We classify apple leaf photos from PlantVillage into three disease classes, and we compare two CNNs:
+We classify apple leaf photos from PlantVillage into four classes (healthy, apple scab, black rot, cedar apple rust), and we compare two CNNs:
 
 | | Model A: `SimpleCNN` | Model B: `ResNet-18` |
 |---|---|---|
-| Idea | CNN trained **from scratch**, built from the same blocks as the class demo CNN (Conv → ReLU → MaxPool → Dropout → Linear) plus BatchNorm | ImageNet-**pretrained** ResNet-18, **fine-tuned** end to end with a new 3-way head |
+| Idea | CNN trained **from scratch**, built from the same blocks as the class demo CNN (Conv → ReLU → MaxPool → Dropout → Linear) plus BatchNorm | ImageNet-**pretrained** ResNet-18, **fine-tuned** end to end with a new 4-way head |
 | Input | 128 × 128, normalised with train-set mean/std | 224 × 224, normalised with ImageNet mean/std |
 | Parameters | 1.2 M | 11.2 M |
 
@@ -15,16 +15,17 @@ Everything (split → train → evaluate → compare) runs on a laptop CPU in ab
 The dataset is **PlantVillage** (Hughes & Salathé 2015; Mohanty et al. 2016), CC BY-SA 3.0.
 Sources: [Kaggle](https://www.kaggle.com/datasets/abdallahalidev/plantvillage-dataset) or [GitHub](https://github.com/spMohanty/PlantVillage-Dataset) (`raw/color/`).
 
-We use the three apple **disease** folders, color version. The images are already in this repo under `DATA/`:
+We use all four apple folders (healthy + three diseases), color version. The images are already in this repo under `DATA/`:
 
 | Folder | Class | Images | Physical leaves* |
 |---|---|---|---|
 | `DATA/Apple___Apple_scab` | Apple scab (*Venturia inaequalis*) | 630 | 108 |
 | `DATA/Apple___Black_rot` | Black rot (*Botryosphaeria obtusa*) | 621 | unknown |
 | `DATA/Apple___Cedar_apple_rust` | Cedar apple rust (*Gymnosporangium juniperi-virginianae*) | 275 | 69 |
-| **Total** | | **1,526** | |
+| `DATA/Apple___healthy` | Healthy | 1,645 | 257 |
+| **Total** | | **3,171** | |
 
-\*From the dataset authors' leaf-grouping file `data/leaf-map.json`, copied from the [PlantVillage GitHub repo](https://github.com/spMohanty/PlantVillage-Dataset) at commit `7f7ecc7`. To rebuild `DATA/` from a fresh download, copy those three folders from `color/` into `DATA/`.
+\*From the dataset authors' leaf-grouping file `data/leaf-map.json`, copied from the [PlantVillage GitHub repo](https://github.com/spMohanty/PlantVillage-Dataset) at commit `7f7ecc7`. To rebuild `DATA/` from a fresh download, copy those four folders from `color/` into `DATA/`.
 
 ## 2. Install
 
@@ -82,11 +83,11 @@ All seeds are fixed (`--seed 0`). `splits/split.csv` is committed, so the exact 
 
 ## 4. Leakage-free split (no leaf in two splits)
 
-PlantVillage photographed each leaf several times. Across the leaf-annotated classes there are about 6 photos per leaf. With a random image-level 70/15/15 split, **99%** of test images would have another photo of the same leaf in the training set. `src/make_split.py` prevents this:
+PlantVillage photographed each leaf several times. Across the leaf-annotated classes there are about 6 photos per leaf. With a random image-level 70/15/15 split, **99.5%** of test images (in the leaf-annotated classes) would have another photo of the same leaf in the training set. `src/make_split.py` prevents this:
 
-1. **Scab, cedar rust:** we group images by the published leaf ID and assign **whole leaves** to train / val / test (70 / 15 / 15 by image count, seed 0).
+1. **Healthy, scab, cedar rust:** we group images by the published leaf ID and assign **whole leaves** to train / val / test (70 / 15 / 15 by image count, seed 0).
 2. **Black rot:** no leaf IDs are published. Photos of one leaf have consecutive camera frame numbers (true for every annotated scab leaf). We sort by frame number, cut each photo session into contiguous train → val → test blocks, and **drop an 8-photo buffer at every boundary** (32 images), so no leaf can straddle two splits.
-3. **Duplicates:** exact duplicates (MD5) and near duplicates (perceptual hash, Hamming ≤ 4) are merged into one group, across all classes, before splitting.
+3. **Duplicates:** exact duplicates (MD5) and near duplicates (perceptual hash, Hamming ≤ 4) are merged into one group, across all classes, before splitting. This found 7 exact duplicates in the healthy folder (the same photo saved under two file names) and 13 near-duplicate pairs.
 4. **Augmentation** is applied on the fly to training images only, so augmented copies never reach val/test.
 
 | class | train | val | test | excluded (buffer) |
@@ -94,7 +95,8 @@ PlantVillage photographed each leaf several times. Across the leaf-annotated cla
 | Scab | 442 (76 leaves) | 99 (17) | 89 (15) | 0 |
 | Black rot | 427 | 77 | 85 | 32 |
 | Cedar rust | 195 (49 leaves) | 40 (10) | 40 (10) | 0 |
-| **total** | **1,064** | **216** | **214** | **32** |
+| Healthy | 1,155 (180 leaves) | 244 (37) | 246 (37) | 0 |
+| **total** | **2,219** | **460** | **460** | **32** |
 
 ## 5. Training and evaluation settings
 
@@ -105,7 +107,7 @@ PlantVillage photographed each leaf several times. Across the leaf-annotated cla
   - Model B: lr 1e-4, 12 epochs.
 - **Model selection:** we keep the epoch with the best **validation macro-F1**, with ties broken by lower validation loss. The test set is used once, in `evaluate.py`.
 - **Metrics:** accuracy, macro-F1, per-class precision/recall/F1, and confusion matrix.
-- **Lab-to-field gap:** `src/field_shift.py` re-tests the same test leaves under synthetic field conditions: cluttered background, uneven lighting/shadow, blur, low-quality camera (noise + JPEG), smaller leaf in a cluttered scene, and all combined. See `results/field_shift_examples.png`.
+- **Lab-to-field gap:** `src/field_shift.py` re-tests the same test leaves under synthetic field conditions: cluttered background, uneven lighting/shadow, blur, low-quality camera (noise + JPEG), smaller leaf in a cluttered scene, and all combined. See `report/fig_field_shift_examples.png`.
 
 ## 6. Results
 

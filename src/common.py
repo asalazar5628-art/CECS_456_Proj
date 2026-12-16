@@ -11,12 +11,14 @@ DATA_DIR = os.path.join(ROOT, "DATA")
 SPLIT_CSV = os.path.join(ROOT, "splits", "split.csv")
 RESULTS_DIR = os.path.join(ROOT, "results")
 
-# The three PlantVillage folders we use (folder name -> short display name)
-CLASSES = ["Apple___Apple_scab", "Apple___Black_rot", "Apple___Cedar_apple_rust"]
+# The four PlantVillage folders we use (folder name -> short display name)
+CLASSES = ["Apple___Apple_scab", "Apple___Black_rot", "Apple___Cedar_apple_rust", "Apple___healthy"]
 SHORT = {"Apple___Apple_scab": "Scab",
          "Apple___Black_rot": "Black rot",
-         "Apple___Cedar_apple_rust": "Cedar rust"}
+         "Apple___Cedar_apple_rust": "Cedar rust",
+         "Apple___healthy": "Healthy"}
 CLASS_TO_IDX = {c: i for i, c in enumerate(CLASSES)}
+NUM_CLASSES = len(CLASSES)
 
 
 def set_seed(seed=0):

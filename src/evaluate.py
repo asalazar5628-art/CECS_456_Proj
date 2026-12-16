@@ -25,7 +25,7 @@ import torch.nn.functional as F
 from PIL import Image
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
 
-from common import CLASSES, RESULTS_DIR, ROOT, SHORT, get_device, set_seed
+from common import NUM_CLASSES, CLASSES, RESULTS_DIR, ROOT, SHORT, get_device, set_seed
 from dataset import LeafDataset, build_transforms
 from field_shift import SHIFTS
 from models import CONFIGS
@@ -52,15 +52,15 @@ def predict(model, df, tf, device, shift=None, seed=0, batch=32):
 
 def plot_confusion(cm, path, title):
     cmn = cm / cm.sum(1, keepdims=True)
-    fig, axes = plt.subplots(1, 2, figsize=(9, 3.8))
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.2))
     for ax, mat, fmt, t in [(axes[0], cm, "d", "counts"), (axes[1], cmn, ".2f", "row-normalised (recall)")]:
         ax.imshow(mat, cmap="Blues", vmin=0)
-        for i in range(3):
-            for j in range(3):
+        for i in range(NUM_CLASSES):
+            for j in range(NUM_CLASSES):
                 v = mat[i, j]
                 ax.text(j, i, format(v, fmt), ha="center", va="center",
                         color="white" if (v > mat.max() / 2) else "black", fontsize=11)
-        ax.set_xticks(range(3), NAMES); ax.set_yticks(range(3), NAMES)
+        ax.set_xticks(range(NUM_CLASSES), NAMES, fontsize=8); ax.set_yticks(range(NUM_CLASSES), NAMES, fontsize=8)
         ax.set_xlabel("predicted"); ax.set_ylabel("true"); ax.set_title(t)
     fig.suptitle(title); fig.tight_layout(); fig.savefig(path, dpi=150); plt.close(fig)
 
@@ -110,8 +110,8 @@ def gradcam(model, layer, x, cls):
 def plot_gradcam(model, name, df, tf, device, path, shift_name="background"):
     model.eval()
     layer = last_conv_layer(model, name)
-    picks = [df.index[df.label == k][0] for k in range(3)]
-    fig, axes = plt.subplots(2, 3, figsize=(8, 5.6))
+    picks = [df.index[df.label == k][0] for k in range(NUM_CLASSES)]
+    fig, axes = plt.subplots(2, NUM_CLASSES, figsize=(2.7 * NUM_CLASSES, 5.6))
     for col, i in enumerate(picks):
         img = Image.open(os.path.join(ROOT, df.filepath[i])).convert("RGB")
         for row, im in enumerate([img, SHIFTS[shift_name](img, np.random.default_rng(i))]):
@@ -143,11 +143,11 @@ def main(args):
     for sname, fn in SHIFTS.items():
         probs = predict(model, df, tf, device, shift=fn)
         pred = probs.argmax(1)
-        cm = confusion_matrix(y, pred, labels=[0, 1, 2])
+        cm = confusion_matrix(y, pred, labels=list(range(NUM_CLASSES)))
         entry = {"accuracy": float(accuracy_score(y, pred)),
                  "macro_f1": float(f1_score(y, pred, average="macro")),
                  "confusion_matrix": cm.tolist(),
-                 "per_class": classification_report(y, pred, labels=[0, 1, 2], target_names=NAMES,
+                 "per_class": classification_report(y, pred, labels=list(range(NUM_CLASSES)), target_names=NAMES,
                                                     output_dict=True, zero_division=0)}
         results["shifts"][sname] = entry
         print(f"{sname:10s}  acc {entry['accuracy']:.4f}  macro-F1 {entry['macro_f1']:.4f}  cm {cm.tolist()}")

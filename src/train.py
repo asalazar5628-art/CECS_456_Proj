@@ -19,7 +19,7 @@ import torch
 import torch.nn as nn
 from sklearn.metrics import f1_score
 
-from common import RESULTS_DIR, get_device, set_seed
+from common import NUM_CLASSES, RESULTS_DIR, get_device, set_seed
 from dataset import IMAGENET_MEAN, IMAGENET_STD, make_loaders, train_stats
 from models import CONFIGS, count_params
 
@@ -65,8 +65,8 @@ def main(args):
     print(f"model={args.model} params={count_params(model):,} device={device} "
           f"train={len(train_loader.dataset)} val={len(val_loader.dataset)}")
 
-    # class-weighted cross-entropy: cedar rust has ~half as many images as the others
-    counts = np.bincount(train_loader.dataset.df.label, minlength=3)
+    # class-weighted cross-entropy: classes range from 195 (cedar rust) to ~1150 (healthy) train images
+    counts = np.bincount(train_loader.dataset.df.label, minlength=NUM_CLASSES)
     weights = torch.tensor(counts.sum() / (len(counts) * counts), dtype=torch.float32, device=device)
     criterion = nn.CrossEntropyLoss(weight=weights)
     optimizer = torch.optim.AdamW(model.parameters(), lr=cfg["lr"], weight_decay=cfg["weight_decay"])

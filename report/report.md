@@ -4,7 +4,7 @@ title: "Apple Leaf Disease Classification with CNNs"
 
 # Introduction
 
-In this project, we work with the PlantVillage dataset^[PlantVillage Dataset (Kaggle): <https://www.kaggle.com/datasets/abdallahalidev/plantvillage-dataset>. Original repository: <https://github.com/spMohanty/PlantVillage-Dataset>.]. Our goal is to implement models that predict which disease is present on an apple leaf, given an image of the leaf as input. We use three disease classes: apple scab, black rot and cedar apple rust. These are common fungal diseases of apple trees, and each one calls for a different treatment, so telling them apart from a single photo is useful for growers.
+In this project, we work with the PlantVillage dataset^[PlantVillage Dataset (Kaggle): <https://www.kaggle.com/datasets/abdallahalidev/plantvillage-dataset>. Original repository: <https://github.com/spMohanty/PlantVillage-Dataset>.]. Our goal is to implement models that predict whether an apple leaf is healthy or diseased, and which disease it has, given an image of the leaf as input. We use four classes: healthy, apple scab, black rot and cedar apple rust. The three diseases are common fungal infections of apple trees, and each one calls for a different treatment, so recognizing them from a single photo is useful for growers.
 
 Each member trained a different CNN, and we compare the two: Model A is a small CNN trained from scratch, and Model B is an ImageNet-pretrained ResNet-18 that we fine-tuned. We report accuracy, macro-F1 and a confusion matrix on a test set that shares no leaf with the training set. Because PlantVillage images are taken under controlled conditions, we also test both models on images altered to look more like photos taken in the field.
 
@@ -19,9 +19,9 @@ Contributions of each team member:
 
 ## Dataset
 
-PlantVillage is an open dataset of 54,306 images of healthy and diseased leaves from 14 crop species, organized into 38 crop/disease classes^[D. P. Hughes and M. Salathé, "An open access repository of images on plant health to enable the development of mobile disease diagnostics," arXiv:1511.08060, 2015.]. Each image is a 256×256 color photo of a single leaf that was removed from the plant and photographed indoors on a plain grey or black background with even lighting. We use the color images of the three apple disease folders (`Apple___Apple_scab`, `Apple___Black_rot` and `Apple___Cedar_apple_rust`). Figure 1 shows example images from each class, and Table 1 lists the number of images in each class and how we split them.
+PlantVillage is an open dataset of 54,306 images of healthy and diseased leaves from 14 crop species, organized into 38 crop/disease classes^[D. P. Hughes and M. Salathé, "An open access repository of images on plant health to enable the development of mobile disease diagnostics," arXiv:1511.08060, 2015.]. Each image is a 256×256 color photo of a single leaf that was removed from the plant and photographed indoors on a plain grey or black background with even lighting. We use the color images of all four apple folders: `Apple___healthy` and the three disease folders `Apple___Apple_scab`, `Apple___Black_rot` and `Apple___Cedar_apple_rust`. Figure 1 shows example images from each class, and Table 1 lists the number of images in each class and how we split them.
 
-The dataset is moderately imbalanced: cedar apple rust has 275 images, less than half as many as apple scab (630) or black rot (621). An important property of PlantVillage is that each physical leaf was photographed several times, from slightly different positions and angles. The dataset authors publish a file, `leaf-map.json`, that records which leaf each image came from. It covers apple scab (108 leaves, about 5.8 photos per leaf) and cedar apple rust (69 leaves, about 4 photos per leaf), but not black rot.
+The classes are imbalanced: healthy leaves have 1,645 images, about six times as many as cedar apple rust (275), with apple scab (630) and black rot (621) in between. An important property of PlantVillage is that each physical leaf was photographed several times, from slightly different positions and angles. The dataset authors publish a file, `leaf-map.json`, that records which leaf each image came from. It covers healthy leaves (257 leaves, about 6.4 photos per leaf), apple scab (108 leaves, about 5.8 photos per leaf) and cedar apple rust (69 leaves, about 4 photos per leaf), but not black rot.
 
 ::: {custom-style="Caption"}
 **Figure 1.** Example training images from each class.
@@ -32,7 +32,7 @@ The dataset is moderately imbalanced: cedar apple rust has 275 images, less than
 :::
 
 ::: {custom-style="Caption"}
-**Table 1.** Selected classes, number of images, and our split (number of leaves in parentheses).
+**Table 1.** Selected classes, number of images, and our split (number of leaves, or groups of duplicate leaves, in parentheses).
 :::
 
 | Class | Total images | Train | Validation | Test | Excluded |
@@ -40,7 +40,8 @@ The dataset is moderately imbalanced: cedar apple rust has 275 images, less than
 | Apple scab | 630 (108) | 442 (76) | 99 (17) | 89 (15) | 0 |
 | Black rot | 621 | 427 | 77 | 85 | 32 |
 | Cedar apple rust | 275 (69) | 195 (49) | 40 (10) | 40 (10) | 0 |
-| **Total** | **1,526** | **1,064** | **216** | **214** | **32** |
+| Healthy | 1,645 (257) | 1,155 (180) | 244 (37) | 246 (37) | 0 |
+| **Total** | **3,171** | **2,219** | **460** | **460** | **32** |
 
 ## Related Work
 
@@ -52,11 +53,11 @@ For plant disease, Mohanty et al. fine-tuned AlexNet and GoogLeNet on PlantVilla
 
 ## Data Split Without Duplicate Leaves
 
-The project requires that duplicate images, or different versions of the same image, never end up in different splits. This matters a lot for PlantVillage. If we split the images randomly (70% train, 15% validation, 15% test), 99.3% of the test images in the scab and cedar rust classes would have another photo of the *same leaf* in the training set. The model could then score well just by recognizing leaves it has already seen. To avoid this, our script `src/make_split.py` splits by leaf instead of by image.
+The project requires that duplicate images, or different versions of the same image, never end up in different splits. This matters a lot for PlantVillage. If we split the images randomly (70% train, 15% validation, 15% test), 99.5% of the test images in the healthy, scab and cedar rust classes would have another photo of the *same leaf* in the training set. The model could then score well just by recognizing leaves it has already seen. To avoid this, our script `src/make_split.py` splits by leaf instead of by image.
 
-For apple scab and cedar apple rust, we use the leaf IDs from `leaf-map.json`. We shuffle the leaves with a fixed seed (0) and assign whole leaves to train, validation and test until each split has about 70%, 15% and 15% of the images. Black rot has no published leaf IDs. However, in the scab class every leaf's photos have consecutive camera frame numbers, so we assume the same is true for black rot. We sort the black rot photos by frame number and cut each of the two photo sessions into a train block, a validation block and a test block, in that order. At each boundary between blocks we drop 8 photos (32 photos in total). A leaf with up to 9 photos therefore cannot appear in two splits, which covers 99% of the scab leaves.
+For healthy leaves, apple scab and cedar apple rust, we use the leaf IDs from `leaf-map.json`. We shuffle the leaves with a fixed seed (0) and assign whole leaves to train, validation and test until each split has about 70%, 15% and 15% of the images. Black rot has no published leaf IDs. However, in the scab class every leaf's photos have consecutive camera frame numbers, so we assume the same is true for black rot. We sort the black rot photos by frame number and cut each of the two photo sessions into a train block, a validation block and a test block, in that order. At each boundary between blocks we drop 8 photos (32 photos in total). A leaf with up to 9 photos therefore cannot appear in two splits, which covers 99% of the scab leaves.
 
-Finally, we compare every pair of images using an exact file hash (MD5) and a perceptual hash, which is similar for images that look nearly identical. Matching images are grouped together before splitting, so they always land in the same split. We found no exact duplicates and 3 near-duplicate pairs, and none of them crosses a split.
+Finally, we compare every pair of images using an exact file hash (MD5) and a perceptual hash, which is similar for images that look nearly identical. Matching images are grouped together before splitting, so they always land in the same split. We found 7 exact duplicates, all in the healthy class: the same photo saved twice under two different file names (for example, two copies of photo `RS_HL 6271`). We also found 13 near-duplicate pairs. Because these are grouped before splitting, none of them crosses a split.
 
 ## Preprocessing and Data Augmentation
 
@@ -66,15 +67,15 @@ During training we apply random transformations to each image, so the model sees
 
 ## Model A: SimpleCNN (Trained From Scratch)
 
-Model A extends the demo CNN from class, which stacked convolution, ReLU and max pooling layers and ended with Dropout and fully connected layers. Our version has four convolution blocks. Each block has two 3×3 convolution layers, each followed by batch normalization and ReLU, and then a 2×2 max pooling layer that halves the image size. The four blocks have 32, 64, 128 and 256 filters and shrink the 128×128 input to 8×8. After the last block, a global average pooling layer averages each of the 256 feature maps into a single number. This is followed by Dropout(0.5), a fully connected layer with 128 outputs, ReLU, another Dropout(0.5), and a final fully connected layer with 3 outputs, one per class.
+Model A extends the demo CNN from class, which stacked convolution, ReLU and max pooling layers and ended with Dropout and fully connected layers. Our version has four convolution blocks. Each block has two 3×3 convolution layers, each followed by batch normalization and ReLU, and then a 2×2 max pooling layer that halves the image size. The four blocks have 32, 64, 128 and 256 filters and shrink the 128×128 input to 8×8. After the last block, a global average pooling layer averages each of the 256 feature maps into a single number. This is followed by Dropout(0.5), a fully connected layer with 128 outputs, ReLU, another Dropout(0.5), and a final fully connected layer with 4 outputs, one per class.
 
-We added batch normalization because it makes training from scratch more stable. We used global average pooling instead of flattening the feature maps because flattening would create a very large fully connected layer. With only about 1,000 training images, a smaller model is less likely to overfit. Model A has 1.21 million parameters.
+We added batch normalization because it makes training from scratch more stable. We used global average pooling instead of flattening the feature maps because flattening would create a very large fully connected layer. With only about 2,200 training images, a smaller model is less likely to overfit. Model A has 1.21 million parameters.
 
 ## Model B: ResNet-18 (Fine-tuned)
 
 In the ResNet paper^[K. He, X. Zhang, S. Ren and J. Sun, "Deep residual learning for image recognition," *Proc. IEEE CVPR*, 2016.], the researchers observed that simply adding more layers to a CNN can make the training error *higher*, which they called the degradation problem. They introduced shortcut connections that add a block's input directly to its output, so each block only has to learn a "residual" change. These residual networks are easier to optimize and gain accuracy from greater depth.
 
-ResNet-18 starts with a 7×7 convolution and a max pooling layer, followed by four stages of residual blocks (64, 128, 256 and 512 filters) built from 3×3 convolutions, and ends with global average pooling and a fully connected layer. We use the PyTorch (torchvision) implementation with weights pretrained on ImageNet, and replace its 1000-class output layer with a new fully connected layer with 3 outputs. Model B has 11.2 million parameters.
+ResNet-18 starts with a 7×7 convolution and a max pooling layer, followed by four stages of residual blocks (64, 128, 256 and 512 filters) built from 3×3 convolutions, and ends with global average pooling and a fully connected layer. We use the PyTorch (torchvision) implementation with weights pretrained on ImageNet, and replace its 1000-class output layer with a new fully connected layer with 4 outputs. Model B has 11.2 million parameters.
 
 ## Transfer Learning
 
@@ -82,7 +83,7 @@ For Model B, we use transfer learning: a model trained on one task is re-used fo
 
 ## Loss Function
 
-Both models are trained with cross-entropy loss. Because cedar apple rust has fewer images, we weight each class's loss by the inverse of its frequency in the training set. This way, mistakes on the smaller class count as much as mistakes on the larger classes.
+Both models are trained with cross-entropy loss. Because the classes are imbalanced (1,155 healthy training images but only 195 cedar rust images), we weight each class's loss by the inverse of its frequency in the training set. This way, mistakes on the small cedar rust class count as much as mistakes on the large healthy class.
 
 # Experimental Setup
 
@@ -107,9 +108,9 @@ We used the AdamW optimizer, which is Adam with weight decay (a penalty on large
 
 # Measurement
 
-We measure performance with three metrics. **Accuracy** is the fraction of test images classified correctly. **Macro-F1** computes the F1 score (the harmonic mean of precision and recall) for each class separately and then averages them equally. We treat macro-F1 as our main metric because the classes are imbalanced: a model that does poorly on cedar rust could still have high accuracy, but its macro-F1 would drop. Finally, the **confusion matrix** shows how many images of each true class were predicted as each class, which tells us which diseases get confused with each other.
+We measure performance with three metrics. **Accuracy** is the fraction of test images classified correctly. **Macro-F1** computes the F1 score (the harmonic mean of precision and recall) for each class separately and then averages them equally. We treat macro-F1 as our main metric because the classes are imbalanced: a model that does poorly on cedar rust could still have high accuracy, but its macro-F1 would drop. Finally, the **confusion matrix** shows how many images of each true class were predicted as each class, which tells us which classes get confused with each other, for example whether diseased leaves are mistaken for healthy ones.
 
-PlantVillage photos are taken in a controlled setting, so we also want to estimate how the models would do on photos taken in the field. We do not have labelled field photos, so we created altered versions of the same 214 test images (`src/field_shift.py`), shown in Figure 2:
+PlantVillage photos are taken in a controlled setting, so we also want to estimate how the models would do on photos taken in the field. We do not have labelled field photos, so we created altered versions of the same 460 test images (`src/field_shift.py`), shown in Figure 2:
 
 - background: the grey backdrop is replaced by a blotchy green and brown texture that looks like foliage and soil;
 - lighting: the brightness is changed and half of the image is covered by a hard shadow;
@@ -121,11 +122,11 @@ PlantVillage photos are taken in a controlled setting, so we also want to estima
 These tests isolate individual differences between lab and field photos, but they cannot replace a real field test set. To see which parts of an image each model relies on, we also use Grad-CAM^[R. R. Selvaraju, M. Cogswell, A. Das, R. Vedantam, D. Parikh and D. Batra, "Grad-CAM: Visual explanations from deep networks via gradient-based localization," *Proc. IEEE ICCV*, 2017.], which highlights the image regions that most increase the score of a class.
 
 ::: {custom-style="Caption"}
-**Figure 2.** The six field-like changes applied to the same three test leaves (left column: original).
+**Figure 2.** The six field-like changes applied to one test leaf of each class (left column: original).
 :::
 
 ::: {custom-style="Figure"}
-![](../results/field_shift_examples.png){width=100%}
+![](fig_field_shift_examples.png){width=100%}
 :::
 
 # Results Analysis, Intuitions, and Comparison

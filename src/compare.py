@@ -65,7 +65,7 @@ def main():
         bars = ax.bar(np.arange(len(shifts)) + (i - 0.5) * w, vals, w, label=lab)
         ax.bar_label(bars, fmt="%.2f", fontsize=7, padding=1)
     ax.set_xticks(range(len(shifts)), shifts); ax.set_ylim(0, 1.08); ax.set_ylabel("test macro-F1")
-    ax.axhline(1 / 3, color="gray", ls=":", lw=1); ax.text(len(shifts) - 0.5, 0.35, "chance", fontsize=7, color="gray", ha="right")
+    ax.axhline(1 / len(CLASSES), color="gray", ls=":", lw=1); ax.text(len(shifts) - 0.5, 1 / len(CLASSES) + 0.02, "chance", fontsize=7, color="gray", ha="right")
     ax.set_title("Controlled test images vs. synthetic field-like conditions")
     ax.legend(fontsize=8, loc="lower left"); fig.tight_layout()
     fig.savefig(os.path.join(RESULTS_DIR, "field_shift_comparison.png"), dpi=150)

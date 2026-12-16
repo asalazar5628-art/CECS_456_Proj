@@ -6,10 +6,12 @@ Model A  "SimpleCNN": a CNN trained from scratch.  Same building blocks as the
          with BatchNorm + global average pooling to keep the parameter count small.
 
 Model B  "ResNet18": ImageNet-pretrained ResNet-18 (He et al., 2016; torchvision
-         weights) fine-tuned end to end with a new 3-way output layer.
+         weights) fine-tuned end to end with a new 4-way output layer.
 """
 import torch.nn as nn
 from torchvision import models
+
+from common import NUM_CLASSES
 
 
 def conv_block(c_in, c_out):
@@ -25,7 +27,7 @@ def conv_block(c_in, c_out):
 
 
 class SimpleCNN(nn.Module):
-    def __init__(self, num_classes=3, dropout=0.5):
+    def __init__(self, num_classes=NUM_CLASSES, dropout=0.5):
         super().__init__()
         self.features = nn.Sequential(
             conv_block(3, 32),     # 32  x 64 x 64
@@ -47,7 +49,7 @@ class SimpleCNN(nn.Module):
         return self.classifier(self.pool(self.features(x)))
 
 
-def resnet18_finetune(num_classes=3, pretrained=True):
+def resnet18_finetune(num_classes=NUM_CLASSES, pretrained=True):
     weights = models.ResNet18_Weights.IMAGENET1K_V1 if pretrained else None
     m = models.resnet18(weights=weights)
     m.fc = nn.Linear(m.fc.in_features, num_classes)   # replace 1000-way ImageNet head
